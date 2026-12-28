@@ -1,0 +1,46 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>USTA • Строительный калькулятор</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1020px;padding:24px;color:#192f34;background:#f4f5ef;font:16px Arial,sans-serif}header,nav,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-weight:bold;font-size:23px;justify-content:start}i{background:#ffbc49;display:inline-block;width:35px;height:30px;border-radius:6px;position:relative}i:after{content:'';position:absolute;inset:0 6px 19px;background:repeating-linear-gradient(90deg,#183436 0 2px,transparent 2px 7px)}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-1px;margin:32px 0 20px}nav{background:#e2e7df;padding:5px;border-radius:15px;margin-bottom:18px}button,input,select{font:inherit;color:inherit;border:0;border-radius:11px;padding:14px;min-width:0}button{background:none;font-weight:bold;cursor:pointer;flex:1}button.active{background:#fff;box-shadow:0 2px 6px #0001}main{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:start}article,aside{background:white;border-radius:22px;padding:24px}h2{font-size:19px;margin:0 0 16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}label{display:block;font-size:14px;color:#4e6264;min-width:0}input,select{width:100%;margin-top:7px;background:#f6f8f6;border:1px solid #dfe5df;font-size:17px;color:#173537;padding:13px 10px}select{margin-bottom:16px}hr{border:none;border-top:1px solid #e6ebe7;margin:22px 0}aside{background:#103d3c;color:white;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:22px 22px}svg{display:block;width:100%;height:160px;margin-bottom:15px}strong{display:block;font-size:40px;color:#ffc35e;margin:6px 0 18px}.line{padding:13px 0;border-top:1px solid #ffffff33}p,summary{font-size:14px;line-height:1.5}p{color:#526566;margin-bottom:0}summary{cursor:pointer;font-weight:bold}details{margin-top:18px}aside button{background:#ffc35e;width:100%;margin-top:14px}footer button{font-size:14px;text-decoration:underline}b{text-align:right} @media(max-width:700px){body{padding:16px}main{display:block}article,aside{padding:18px}aside{margin-top:14px}svg{height:115px}h1{margin-top:22px}.grid{gap:12px}nav button{padding:13px 4px}}
+</style>
+<header><i></i>USTA</header><h1>Расчёт материалов</h1>
+<nav><button class="active" onclick="switchMode(0)">Кладка</button><button onclick="switchMode(1)">Бетон</button></nav>
+<main><article><form id="form" onsubmit="return false">
+<section><h2>Размеры стены</h2><div class="grid" id="wall"></div><hr><h2>Материал</h2>
+<select id="type" aria-label="Материал"><option>Кирпич 250 × 120 × 65 мм</option><option>Блок 390 × 190 × 190 мм</option><option>Газоблок 600 × 300 × 200 мм</option><option>Свои размеры</option></select>
+<div class="grid" id="unit"></div><p>Укажи размер видимой грани без шва. Для стены в полкирпича выбери один слой, в кирпич — два эквивалентных слоя.</p></section>
+<section hidden><h2>Внутренние размеры опалубки</h2><div class="grid" id="pour"></div><p>Для прямоугольной плиты или ленты. Введи высоту заливки. Если лента состоит из нескольких участков, сложи их длины без повторного учёта углов.</p></section>
+</form><details><summary>Как считается расход</summary><p id="method"></p></details></article>
+<aside aria-live="polite">
+<svg viewBox="0 0 340 166" aria-hidden="true">
+<defs><pattern id="brick" width="72" height="36" patternUnits="userSpaceOnUse"><path fill="#f3af55" d="M1 1h70v16H1zM0 19h35v16H0zM37 19h35v16H37z"/></pattern></defs>
+<g transform="translate(40 43) skewY(8)"><rect id="face" width="220" height="90" fill="url(#brick)"/><path d="M0 0l44 -34h220L220 0Z" fill="#ffda94"/><path d="M220 0l44 -34v90l-44 34Z" fill="#cc8136"/><path d="M-14 0v90M-19 0h10M-19 90h10M0 101h220M0 96v10M220 96v10" stroke="#c7e7d8" fill="none"/></g></svg>
+<div id="caption">К заказу с запасом</div><strong id="answer"></strong><div id="rows"></div><button id="copy">Скопировать расчёт</button></aside></main>
+<footer><button onclick="resetAll()">Вернуть пример</button></footer>
+<script>
+const $=id=>document.getElementById(id),fields=(id,list)=>$(id).innerHTML=list.map(([key,label,val])=>'<label>'+label+'<input inputmode="decimal" id="'+key+'" value="'+val+'"></label>').join('')
+fields('wall',[['l','Длина, м',10],['h','Высота, м',3],['o','Все проёмы, м²',0],['r','Запас, %',5]])
+fields('unit',[['a','Длина, мм',250],['b','Высота, мм',65],['j','Шов, мм',10],['n','Число слоёв',1]])
+fields('pour',[['x','Длина, м',10],['y','Ширина, м','0,4'],['z','Высота, м','0,6'],['s','Запас, %',5]])
+let mode=0,report=''
+function switchMode(m){mode=m;document.querySelectorAll('section').forEach((el,i)=>el.hidden=i!==m);document.querySelectorAll('nav button').forEach((el,i)=>el.classList.toggle('active',i===m));$('face').setAttribute('fill',m?'#b4c7c5':'url(#brick)');calc()}
+function preset(){let v=[[250,65,10],[390,190,10],[600,200,2]][$('type').selectedIndex];if(v)['a','b','j'].forEach((k,i)=>$(k).value=v[i]);calc()}
+$('type').onchange=preset
+$('form').oninput=e=>{if(['a','b'].includes(e.target.id))$('type').selectedIndex=3;calc()}
+function resetAll(){$('form').reset();preset()}
+const fmt=v=>v.toLocaleString('ru-RU',{maximumFractionDigits:8})
+function calc(){
+$('method').textContent=mode?'Объём = длина × ширина × высота заливки. К объёму прибавляется выбранный процент запаса.':'Из площади стены вычитаем проёмы. Делим на площадь лицевой грани с учётом шва по длине и высоте и умножаем на число слоёв. Запас добавляем до округления вверх. Это оценка без точной раскладки, перевязки и подрезки.'
+let keys=mode?'xyzs':'lhorabjn',values=[...keys].map(k=>{let v=$(k).value.trim().replace(',','.');return /^(?:\d+\.?\d*|\.\d+)$/.test(v)?Number(v):NaN})
+let [l,h,o,r,a,b,j,n]=values,err=values.some((v,i)=>!Number.isFinite(v)||v<0||(!v&&!'orjs'.includes(keys[i])))?'Проверь размеры и числовые поля':!mode&&o>=l*h?'Проёмы должны быть меньше стены':!mode&&!Number.isInteger(n)?'Укажи целое число слоёв':''
+let area=l*h-o,base=mode?l*h*o:area*1e6*n/((a+j)*(b+j)),total=base*(1+r/100),round=v=>mode?fmt(v)+' м³':fmt(Math.ceil(Number(v.toPrecision(14))))+' шт.'
+if(!err&&(!Number.isFinite(total)||total>1e12||total<1e-8))err='Проверь масштаб и единицы измерения'
+$('copy').hidden=!!err;$('copy').textContent='Скопировать расчёт';$('caption').textContent=err?'Уточни данные':'К заказу · запас '+fmt(r)+' %'
+$('answer').textContent=err?'—':round(total)
+let lines=mode?[['Площадь основания',fmt(l*h)+' м²']]:[['Площадь без проёмов',fmt(area)+' м²']]
+lines.push(['Без запаса',round(base)])
+$('rows').innerHTML=err?err:lines.map(([k,v])=>'<div class="line">'+k+'<b>'+v+'</b></div>').join('')
+report=[mode?'Бетон':'Кладка • '+$('type').value,...[...keys].map((k,i)=>$(k).parentNode.firstChild.textContent+' — '+fmt(values[i])),...lines.map(t=>t.join(' — ')),$('caption').textContent+' — '+$('answer').textContent].join('\n')
+}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report);$('copy').textContent='Скопировано'}catch{prompt('Скопируй расчёт',report)}}
+calc()
+</script></html>
